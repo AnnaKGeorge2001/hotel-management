@@ -1,0 +1,175 @@
+<div class="guests-wrapper">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <h2 class="page-title">Guests Management</h2>
+    <button class="btn-primary" (click)="showForm = !showForm">
+      <mat-icon>person_add</mat-icon>
+      Add Guest
+    </button>
+  </div>
+
+  <!-- ── Summary Bar ── -->
+  <div class="summary-bar">
+    <div class="summary-item total">
+      <span class="summary-count">{{ guests.length }}</span>
+      <span class="summary-label">Total Guests</span>
+    </div>
+    <div class="summary-item checked-in">
+      <span class="summary-count">{{ countByStatus('Checked In') }}</span>
+      <span class="summary-label">Checked In</span>
+    </div>
+    <div class="summary-item booked">
+      <span class="summary-count">{{ countByStatus('Booked') }}</span>
+      <span class="summary-label">Booked</span>
+    </div>
+    <div class="summary-item checked-out">
+      <span class="summary-count">{{ countByStatus('Checked Out') }}</span>
+      <span class="summary-label">Checked Out</span>
+    </div>
+  </div>
+
+  <!-- ── Add Guest Form ── -->
+  @if (showForm) {
+    <div class="form-card">
+      <h3 class="form-title">Add New Guest</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" [(ngModel)]="newGuest.name" placeholder="e.g. Rahul Sharma" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" [(ngModel)]="newGuest.phone" placeholder="e.g. 9876543210" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" [(ngModel)]="newGuest.email" placeholder="e.g. rahul@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Room Number</label>
+          <input type="text" [(ngModel)]="newGuest.room" placeholder="e.g. 101" />
+        </div>
+        <div class="form-group">
+          <label>Room Type</label>
+          <select [(ngModel)]="newGuest.type">
+            <option>Standard</option>
+            <option>Deluxe</option>
+            <option>Suite</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Check-in Date</label>
+          <input type="date" [(ngModel)]="newGuest.checkIn" />
+        </div>
+        <div class="form-group">
+          <label>Check-out Date</label>
+          <input type="date" [(ngModel)]="newGuest.checkOut" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select [(ngModel)]="newGuest.status">
+            <option>Booked</option>
+            <option>Checked In</option>
+            <option>Checked Out</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" (click)="addGuest()">
+          <mat-icon>save</mat-icon> Save Guest
+        </button>
+        <button class="btn-secondary" (click)="showForm = false">
+          <mat-icon>close</mat-icon> Cancel
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ── Search & Filter ── -->
+  <div class="controls-bar">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Search by name, room or phone..."
+      />
+    </div>
+    <div class="filter-group">
+      <label>Filter by Status:</label>
+      <select [(ngModel)]="selectedStatus">
+        @for (option of statusOption; track option) {
+          <option>{{ option }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- ── Guests Table ── -->
+  <div class="table-card">
+    <table class="guests-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Guest Name</th>
+          <th>Phone</th>
+          <th>Room</th>
+          <th>Type</th>
+          <th>Check-in</th>
+          <th>Check-out</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (guest of filteredGuests; track guest.id) {
+          <tr>
+            <td class="id-cell">{{ guest.id }}</td>
+            <td>
+              <div class="guest-name-cell">
+                <div class="guest-avatar">{{ guest.name.charAt(0) }}</div>
+                <div>
+                  <p class="guest-name">{{ guest.name }}</p>
+                  <p class="guest-email">{{ guest.email }}</p>
+                </div>
+              </div>
+            </td>
+            <td>{{ guest.phone }}</td>
+            <td><span class="room-pill">{{ guest.room }}</span></td>
+            <td>{{ guest.type }}</td>
+            <td>{{ formatDate(guest.checkIn) }}</td>
+            <td>{{ formatDate(guest.checkOut) }}</td>
+            <td>
+              <span class="status-badge {{
+                guest.status === 'Checked In' ? 'checked-in' :
+                guest.status === 'Checked Out' ? 'checked-out' : 'booked'
+              }}">{{ guest.status }}</span>
+            </td>
+            <td>
+              <div class="action-btns">
+                @if (guest.status === 'Checked In') {
+                  <button class="btn-checkout" (click)="checkoutGuest(guest)" title="Checkout">
+                    <mat-icon>logout</mat-icon>
+                  </button>
+                }
+                <button class="btn-delete" (click)="deleteGuest(guest.id)" title="Delete">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <!-- ── Empty State ── -->
+    @if (filteredGuests.length === 0) {
+      <div class="empty-state">
+        <mat-icon>person_search</mat-icon>
+        <p>No guests found matching your search.</p>
+      </div>
+    }
+  </div>
+
+</div>

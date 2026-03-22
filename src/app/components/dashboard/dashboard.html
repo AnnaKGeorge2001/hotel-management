@@ -1,0 +1,57 @@
+<div class="dashboard-wrapper">
+
+  <h2 class="page-title">Dashboard Overview</h2>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    @for (stat of stats; track stat.title) 
+    {
+      <div class="stat-card" [style.border-left-color]="stat.color">
+        <div class="stat-inner">
+          <div class="stat-text">
+            <p class="stat-title">{{ stat.title }}</p>
+            <p class="stat-value" [style.color]="stat.color">{{ stat.value }}</p>
+          </div>
+          <div class="stat-icon-wrap" [style.background]="stat.bg">
+            <mat-icon [style.color]="stat.color">{{ stat.icon }}</mat-icon>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Recent Bookings Table -->
+  <div class="bookings-card">
+    <h3 class="section-title">Recent Bookings</h3>
+    <table class="bookings-table">
+      <thead>
+        <tr>
+          <th>Guest Name</th>
+          <th>Room</th>
+          <th>Type</th>
+          <th>Check-in</th>
+          <th>Check-out</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (booking of recentBookings; track booking.room) {
+          <tr>
+            <td>{{ booking.guest }}</td>
+            <td>{{ booking.room }}</td>
+            <td>{{ booking.type }}</td>
+            <td>{{ booking.checkIn }}</td>
+            <td>{{ booking.checkOut }}</td>
+            <td>
+              <span class="status-badge {{
+                booking.status === 'Checked In' ? 'checked-in' :
+                booking.status === 'Checked Out' ? 'checked-out' : 'booked'
+              }}">{{ booking.status }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+</div>

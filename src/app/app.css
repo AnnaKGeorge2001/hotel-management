@@ -1,0 +1,98 @@
+/* ── Navbar ── */
+.navbar {
+  background: #1a237e;
+  color: white;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+}
+
+.hotel-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.admin-label {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+/* ── Body layout: sidebar + content side by side ── */
+.body-layout {
+  display: flex;
+  position: fixed;
+  top: 64px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+/* ── Sidebar ── */
+.sidenav {
+  width: 240px;
+  background: #283593;
+  color: white;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.sidenav nav {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 8px;
+}
+
+.sidenav nav a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+  transition: background 0.2s;
+}
+
+.sidenav nav a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.sidenav nav a mat-icon {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+/* ── Active menu item ── */
+.active-link {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
+  font-weight: 600;
+}
+
+.active-link mat-icon {
+  color: white !important;
+}
+
+/* ── Main content area ── */
+.main-content {
+  flex: 1;
+  background: #f0f2f5;
+  padding: 24px;
+  overflow-y: auto;
+}

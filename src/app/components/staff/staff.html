@@ -1,0 +1,175 @@
+<div class="staff-wrapper">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <h2 class="page-title">Staff Management</h2>
+    <button class="btn-primary" (click)="showForm = !showForm">
+      <mat-icon>person_add</mat-icon>
+      Add Staff
+    </button>
+  </div>
+
+  <!-- ── Summary Bar ── -->
+  <div class="summary-bar">
+    <div class="summary-item total">
+      <span class="summary-count">{{ staffList.length }}</span>
+      <span class="summary-label">Total Staff</span>
+    </div>
+    <div class="summary-item active">
+      <span class="summary-count">{{ countByStatus('Active') }}</span>
+      <span class="summary-label">Active</span>
+    </div>
+    <div class="summary-item dayoff">
+      <span class="summary-count">{{ countByStatus('Day Off') }}</span>
+      <span class="summary-label">Day Off</span>
+    </div>
+    <div class="summary-item leave">
+      <span class="summary-count">{{ countByStatus('On Leave') }}</span>
+      <span class="summary-label">On Leave</span>
+    </div>
+  </div>
+
+  <!-- ── Add Staff Form ── -->
+  @if (showForm) {
+    <div class="form-card">
+      <h3 class="form-title">Add New Staff Member</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" [(ngModel)]="newStaff.name" placeholder="e.g. Rajan Pillai" />
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select [(ngModel)]="newStaff.role">
+            <option>Manager</option>
+            <option>Receptionist</option>
+            <option>Housekeeping</option>
+            <option>Security</option>
+            <option>Chef</option>
+            <option>Waiter</option>
+            <option>Maintenance</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" [(ngModel)]="newStaff.phone" placeholder="e.g. 9876543210" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" [(ngModel)]="newStaff.email" placeholder="e.g. rajan@hotel.com" />
+        </div>
+        <div class="form-group">
+          <label>Shift</label>
+          <select [(ngModel)]="newStaff.shift">
+            <option>Morning</option>
+            <option>Evening</option>
+            <option>Night</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Salary (₹)</label>
+          <input type="number" [(ngModel)]="newStaff.salary" placeholder="e.g. 28000" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select [(ngModel)]="newStaff.status">
+            <option>Active</option>
+            <option>Day Off</option>
+            <option>On Leave</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" (click)="addStaff()">
+          <mat-icon>save</mat-icon> Save Staff
+        </button>
+        <button class="btn-secondary" (click)="showForm = false">
+          <mat-icon>close</mat-icon> Cancel
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ── Search & Filter ── -->
+  <div class="controls-bar">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Search by name, role or phone..."
+      />
+    </div>
+    <div class="filter-group">
+      <label>Filter by Role:</label>
+      <select [(ngModel)]="selectedRole">
+        @for (option of roleOptions; track option) {
+          <option>{{ option }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- ── Staff Cards Grid ── -->
+  <div class="staff-grid">
+    @for (staff of filteredStaffs; track staff.id) {
+      <div class="staff-card">
+
+        <!-- Card Top -->
+        <div class="card-top">
+          <div class="staff-avatar">{{ staff.name.charAt(0) }}</div>
+          <span class="status-badge {{
+            staff.status === 'Active'   ? 'active'   :
+            staff.status === 'Day Off'  ? 'dayoff'   : 'leave'
+          }}">{{ staff.status }}</span>
+        </div>
+
+        <!-- Staff Info -->
+        <div class="staff-info">
+          <h3 class="staff-name">{{ staff.name }}</h3>
+          <div class="role-row">
+            <mat-icon>{{ getRoleIcon(staff.role) }}</mat-icon>
+            <span>{{ staff.role }}</span>
+          </div>
+        </div>
+
+        <!-- Staff Details -->
+        <div class="staff-details">
+          <div class="detail-row">
+            <mat-icon>phone</mat-icon>
+            <span>{{ staff.phone }}</span>
+          </div>
+          <div class="detail-row">
+            <mat-icon>{{ getShiftIcon(staff.shift) }}</mat-icon>
+            <span>{{ staff.shift }} Shift</span>
+          </div>
+          <div class="detail-row">
+            <mat-icon>currency_rupee</mat-icon>
+            <span>₹{{ staff.salary.toLocaleString('en-IN') }} / month</span>
+          </div>
+        </div>
+
+        <!-- Card Actions -->
+        <div class="card-actions">
+          <button class="btn-toggle" (click)="toggleStatus(staff)" title="Toggle Status">
+            <mat-icon>sync</mat-icon>
+            <span>Toggle Status</span>
+          </button>
+          <button class="btn-delete" (click)="deleteStaff(staff.id)" title="Delete">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+
+      </div>
+    }
+  </div>
+
+  <!-- ── Empty State ── -->
+  @if (filteredStaffs.length === 0) {
+    <div class="empty-state">
+      <mat-icon>manage_search</mat-icon>
+      <p>No staff found matching your search.</p>
+    </div>
+  }
+
+</div>

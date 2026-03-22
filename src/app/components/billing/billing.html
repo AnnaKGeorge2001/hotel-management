@@ -1,0 +1,196 @@
+<div class="billing-wrapper">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <h2 class="page-title">Billing & Payments</h2>
+    <button class="btn-primary" (click)="showForm = !showForm">
+      <mat-icon>add</mat-icon>
+      Create Bill
+    </button>
+  </div>
+
+  <!-- ── Revenue Summary ── -->
+  <div class="summary-bar">
+    <div class="summary-item total">
+      <mat-icon>account_balance_wallet</mat-icon>
+      <div>
+        <p class="summary-count">{{ formatCurrency(getTotalRevenue()) }}</p>
+        <p class="summary-label">Total Revenue</p>
+      </div>
+    </div>
+    <div class="summary-item paid">
+      <mat-icon>check_circle</mat-icon>
+      <div>
+        <p class="summary-count">{{ formatCurrency(getTotalPaid()) }}</p>
+        <p class="summary-label">Total Collected</p>
+      </div>
+    </div>
+    <div class="summary-item pending">
+      <mat-icon>pending</mat-icon>
+      <div>
+        <p class="summary-count">{{ formatCurrency(getTotalPending()) }}</p>
+        <p class="summary-label">Pending</p>
+      </div>
+    </div>
+    <div class="summary-item overdue">
+      <mat-icon>warning</mat-icon>
+      <div>
+        <p class="summary-count">{{ formatCurrency(getTotalOverdue()) }}</p>
+        <p class="summary-label">Overdue</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Create Bill Form ── -->
+  @if (showForm) {
+    <div class="form-card">
+      <h3 class="form-title">Create New Bill</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Guest Name</label>
+          <input type="text" [(ngModel)]="newBill.guest" placeholder="e.g. Rahul Sharma" />
+        </div>
+        <div class="form-group">
+          <label>Room Number</label>
+          <input type="text" [(ngModel)]="newBill.room" placeholder="e.g. 101" />
+        </div>
+        <div class="form-group">
+          <label>Room Type</label>
+          <select [(ngModel)]="newBill.type">
+            <option>Standard</option>
+            <option>Deluxe</option>
+            <option>Suite</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Check-in Date</label>
+          <input type="date" [(ngModel)]="newBill.checkIn" />
+        </div>
+        <div class="form-group">
+          <label>Check-out Date</label>
+          <input type="date" [(ngModel)]="newBill.checkOut" />
+        </div>
+        <div class="form-group">
+          <label>Number of Nights</label>
+          <input type="number" [(ngModel)]="newBill.nights" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Price Per Night (₹)</label>
+          <input type="number" [(ngModel)]="newBill.pricePerNight" placeholder="e.g. 4500" />
+        </div>
+        <div class="form-group">
+          <label>Payment Status</label>
+          <select [(ngModel)]="newBill.status">
+            <option>Pending</option>
+            <option>Paid</option>
+            <option>Overdue</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Bill Preview -->
+      <div class="bill-preview">
+        <mat-icon>receipt_long</mat-icon>
+        <span>Bill Total:</span>
+        <strong>{{ formatCurrency(newBill.nights * newBill.pricePerNight) }}</strong>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-primary" (click)="addBill()">
+          <mat-icon>save</mat-icon> Save Bill
+        </button>
+        <button class="btn-secondary" (click)="showForm = false">
+          <mat-icon>close</mat-icon> Cancel
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ── Search & Filter ── -->
+  <div class="controls-bar">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Search by guest, bill ID or room..."
+      />
+    </div>
+    <div class="filter-group">
+      <label>Filter by Status:</label>
+      <select [(ngModel)]="selectedStatus">
+        @for (option of statusOptions; track option) {
+          <option>{{ option }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- ── Bills Table ── -->
+  <div class="table-card">
+    <table class="bills-table">
+      <thead>
+        <tr>
+          <th>Bill ID</th>
+          <th>Guest</th>
+          <th>Room</th>
+          <th>Type</th>
+          <th>Check-in</th>
+          <th>Check-out</th>
+          <th>Nights</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (bill of filteredBills; track bill.id) {
+          <tr>
+            <td><span class="bill-id">{{ bill.id }}</span></td>
+            <td>
+              <div class="guest-cell">
+                <div class="guest-avatar">{{ bill.guest.charAt(0) }}</div>
+                <span>{{ bill.guest }}</span>
+              </div>
+            </td>
+            <td><span class="room-pill">{{ bill.room }}</span></td>
+            <td>{{ bill.type }}</td>
+            <td>{{ formatDate(bill.checkIn) }}</td>
+            <td>{{ formatDate(bill.checkOut) }}</td>
+            <td class="center">{{ bill.nights }}</td>
+            <td class="amount">{{ formatCurrency(bill.total) }}</td>
+            <td>
+              <span class="status-badge {{
+                bill.status === 'Paid'    ? 'paid'    :
+                bill.status === 'Pending' ? 'pending' : 'overdue'
+              }}">
+                {{ bill.status }}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                @if (bill.status !== 'Paid') {
+                  <button class="btn-pay" (click)="markAsPaid(bill)" title="Mark as Paid">
+                    <mat-icon>payments</mat-icon>
+                  </button>
+                }
+                <button class="btn-delete" (click)="deleteBill(bill.id)" title="Delete">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <!-- ── Empty State ── -->
+    @if (filteredBills.length === 0) {
+      <div class="empty-state">
+        <mat-icon>receipt_long</mat-icon>
+        <p>No bills found matching your search.</p>
+      </div>
+    }
+  </div>
+
+</div>

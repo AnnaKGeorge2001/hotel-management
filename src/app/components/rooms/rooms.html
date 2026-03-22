@@ -1,0 +1,137 @@
+<div class="rooms-wrapper">
+  <div class="page-header">
+    <h2 class="page-title">Rooms Management</h2>
+    <button class="btn-primary" (click)="showForm = !showForm">
+      <mat-icon >add</mat-icon>
+      Add Room
+    </button>
+  </div>
+  
+  <div class="summary-bar">
+    <div class="summary-item total">
+      <span class="summary-count">{{ rooms.length }}</span>
+      <span class="summary-label">total Rooms</span>
+    </div>
+    <div class="summary-item available">
+      <span class="summary-count">{{ countByStatus('Available') }}</span>
+      <span class="summary-label">Available</span>
+    </div>
+    <div class="summary-item occupied">
+      <span class="summary-count">{{ countByStatus('Occupied') }}</span>
+      <span class="summary-label">Occupied</span>
+    </div>
+    <div class="summary-item maintenance">
+      <span class="summary-count">{{ countByStatus('Maintenance') }}</span>
+      <span class="summary-label">Maintenance</span>
+    </div>
+  </div>
+
+  @if (showForm) {
+    <div class="form-card">
+      <h3 class="form-title">Add New Room</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Room Number</label>
+          <input type="text" [(ngModel)]="newRoom.number" placeholder="e.g. 305" />
+        </div>
+        <div class="form-group">
+          <label>Room Type</label>
+          <select [(ngModel)]="newRoom.type">
+            <option>Standard</option>
+            <option>Deluxe</option>
+            <option>Suite</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Price per Night (₹)</label>
+          <input type="number" [(ngModel)]="newRoom.price" placeholder="e.g. 3500" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select [(ngModel)]="newRoom.status">
+            <option>Available</option>
+            <option>Occupied</option>
+            <option>Maintenance</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" (click)="addRoom()">
+          <mat-icon>save</mat-icon> Save Room
+        </button>
+        <button class="btn-secondary" (click)="showForm = false">
+          <mat-icon>close</mat-icon> Cancel
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ── Search & Filter ── -->
+  <div class="controls-bar">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Search by room number or type..."
+      />
+    </div>
+    <div class="filter-group">
+      <label>Filter by Status:</label>
+      <select [(ngModel)]="selectedStatus">
+        @for (option of statusOption; track option) {
+          <option>{{ option }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- ── Rooms Grid ── -->
+  <div class="rooms-grid">
+    @for (room of filteredRooms; track room.number) {
+      <div class="room-card" [class]="'room-card ' + room.status.toLowerCase()">
+
+        <div class="room-header">
+          <span class="room-number">Room {{ room.number }}</span>
+          <span class="room-status-badge" [class]="room.status.toLowerCase()">
+            {{ room.status }}
+          </span>
+        </div>
+
+        <div class="room-body">
+          <div class="room-info-row">
+            <mat-icon>category</mat-icon>
+            <span>{{ room.type }}</span>
+          </div>
+          <div class="room-info-row">
+            <mat-icon>currency_rupee</mat-icon>
+            <span>₹{{ room.price }} / night</span>
+          </div>
+          <div class="room-info-row">
+            <mat-icon>layers</mat-icon>
+            <span>Floor {{ room.floor }}</span>
+          </div>
+        </div>
+
+        <div class="room-actions">
+          <button class="btn-status" (click)="toggleStatus(room)" title="Change Status">
+            <mat-icon>sync</mat-icon>
+          </button>
+          <button class="btn-delete" (click)="deleteRoom(room.number)" title="Delete Room">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+
+      </div>
+    }
+  </div>
+
+  <!-- ── Empty State ── -->
+  @if (filteredRooms.length === 0) {
+    <div class="empty-state">
+      <mat-icon>search_off</mat-icon>
+      <p>No rooms found matching your search.</p>
+    </div>
+  }
+
+</div>

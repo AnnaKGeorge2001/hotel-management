@@ -1,0 +1,204 @@
+<div class="reports-wrapper">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <h2 class="page-title">Reports & Analytics</h2>
+    <div class="period-tabs">
+      @for (period of periodOptions; track period) {
+        <button
+          class="period-btn"
+          [class.active]="selectedPeriod === period"
+          (click)="selectedPeriod = period"
+        >
+          {{ period }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- ── Summary Stats ── -->
+  <div class="stats-grid">
+    @for (stat of summaryStats; track stat.title) {
+      <div class="stat-card" [style.border-left-color]="stat.color">
+        <div class="stat-inner">
+          <div class="stat-text">
+            <p class="stat-label">{{ stat.title }}</p>
+            <p class="stat-value" [style.color]="stat.color">{{ stat.value }}</p>
+            <p class="stat-change" [class.up]="stat.up" [class.down]="!stat.up">
+              <mat-icon>{{ stat.up ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+              {{ stat.change }} vs last period
+            </p>
+          </div>
+          <div class="stat-icon-wrap" [style.background]="stat.bg">
+            <mat-icon [style.color]="stat.color">{{ stat.icon }}</mat-icon>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- ── Charts Row ── -->
+  <div class="charts-row">
+
+    <!-- Revenue by Room Type -->
+    <div class="chart-card">
+      <h3 class="chart-title">
+        <mat-icon>bar_chart</mat-icon>
+        Revenue by Room Type
+      </h3>
+      <div class="bar-chart">
+        @for (item of revenueByType; track item.type) {
+          <div class="bar-row">
+            <span class="bar-label">{{ item.type }}</span>
+            <div class="bar-track">
+              <div
+                class="bar-fill"
+                [style.width]="getBarWidth(item.revenue, maxRevenue)"
+                [style.background]="item.color"
+              ></div>
+            </div>
+            <span class="bar-value">{{ formatCurrency(item.revenue) }}</span>
+          </div>
+        }
+      </div>
+      <div class="chart-footer">
+        @for (item of revenueByType; track item.type) {
+          <div class="legend-item">
+            <span class="legend-dot" [style.background]="item.color"></span>
+            <span>{{ item.type }}: {{ item.bookings }} bookings</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Bookings by Status -->
+    <div class="chart-card">
+      <h3 class="chart-title">
+        <mat-icon>pie_chart</mat-icon>
+        Bookings by Status
+      </h3>
+      <div class="donut-section">
+        @for (item of bookingsByStatus; track item.status) {
+          <div class="status-bar-row">
+            <div class="status-bar-header">
+              <span class="status-bar-label">{{ item.status }}</span>
+              <span class="status-bar-count" [style.color]="item.color">{{ item.count }}</span>
+            </div>
+            <div class="status-bar-track">
+              <div
+                class="status-bar-fill"
+                [style.width]="getBarWidth(item.count, totalBookings)"
+                [style.background]="item.color"
+              ></div>
+            </div>
+            <span class="status-bar-pct">
+              {{ getBarWidth(item.count, totalBookings) }}
+            </span>
+          </div>
+        }
+      </div>
+      <div class="total-bookings">
+        <mat-icon>confirmation_number</mat-icon>
+        <span>Total Bookings: <strong>{{ totalBookings }}</strong></span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Monthly Revenue Chart ── -->
+  <div class="chart-card full-width">
+    <h3 class="chart-title">
+      <mat-icon>show_chart</mat-icon>
+      Monthly Revenue Trend
+    </h3>
+    <div class="monthly-chart">
+      @for (item of monthlyData; track item.month) {
+        <div class="monthly-col">
+          <span class="monthly-value">{{ formatCurrency(item.revenue) }}</span>
+          <div class="monthly-bar-wrap">
+            <div
+              class="monthly-bar"
+              [style.height]="getBarWidth(item.revenue, maxMonthlyRevenue)"
+            ></div>
+          </div>
+          <span class="monthly-label">{{ item.month.slice(0, 3) }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- ── Two Column Row ── -->
+  <div class="charts-row">
+
+    <!-- Top Performing Rooms -->
+    <div class="chart-card">
+      <h3 class="chart-title">
+        <mat-icon>star</mat-icon>
+        Top Performing Rooms
+      </h3>
+      <table class="top-rooms-table">
+        <thead>
+          <tr>
+            <th>Room</th>
+            <th>Type</th>
+            <th>Revenue</th>
+            <th>Bookings</th>
+            <th>Occupancy</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (room of topRooms; track room.number) {
+            <tr>
+              <td><span class="room-pill">{{ room.number }}</span></td>
+              <td>{{ room.type }}</td>
+              <td class="amount">{{ formatCurrency(room.revenue) }}</td>
+              <td class="center">{{ room.bookings }}</td>
+              <td>
+                <div class="occ-bar-wrap">
+                  <div class="occ-bar" [style.width]="room.occupancy + '%'"></div>
+                  <span>{{ room.occupancy }}%</span>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Monthly Summary Table -->
+    <div class="chart-card">
+      <h3 class="chart-title">
+        <mat-icon>table_chart</mat-icon>
+        Monthly Summary
+      </h3>
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Revenue</th>
+            <th>Guests</th>
+            <th>Occupancy</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of monthlyData; track item.month) {
+            <tr>
+              <td>{{ item.month }}</td>
+              <td class="amount">{{ formatCurrency(item.revenue) }}</td>
+              <td class="center">{{ item.guests }}</td>
+              <td>
+                <span class="occ-badge"
+                  [class.high]="item.occupancy >= 80"
+                  [class.mid]="item.occupancy >= 60 && item.occupancy < 80"
+                  [class.low]="item.occupancy < 60"
+                >{{ item.occupancy }}%</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>

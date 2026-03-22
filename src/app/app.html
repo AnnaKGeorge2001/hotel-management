@@ -1,0 +1,28 @@
+<!-- TOP NAVBAR -->
+<div class="navbar">
+  <span class="hotel-title">🏨 Hotel Management</span>
+  <span class="spacer"></span>
+  <span class="admin-label">Admin</span>
+</div>
+
+<!-- BODY: Sidebar + Content -->
+<div class="body-layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidenav">
+    <nav>
+      @for (item of menuItems; track item.route) {
+        <a [routerLink]="item.route" routerLinkActive="active-link">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <router-outlet />
+  </div>
+
+</div>
